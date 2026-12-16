@@ -1,0 +1,4 @@
+##  ¿Por qué plataforma=Xbox responde 200 con [] y no 404?
+Porque la plataforma no existe en la base de datos, por lo que la respuesta es una array vacía, pero no está ocurriendo ningún error porque la petición funciona correctamente. No estamos controlando que exista o no una plataforma en concreto, estamos filtrando juegos para la plataforma.
+## Si quitas returnDocument: 'after', ¿qué precio devuelve el PUT de 9.99? ¿Se ha guardado el cambio?
+Devuelve el precio anterior (19.99), porque por defecto findByIdAndUpdate devuelve el documento tal como estaba antes de la actualización. Aun así, el cambio sí se ha guardado: en la base de datos el precio ya es 9.99, y se puede comprobar haciendo un GET de ese juego. La opción returnDocument: 'after' solo indica que la respuesta debe mostrar el documento ya actualizado, no influye en si se guarda o no.

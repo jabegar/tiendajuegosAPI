@@ -1,0 +1,95 @@
+@url = http://localhost:3000/api/juegos
+
+### Listar todos (200 y 6 juegos; el primero, EA Sports FC 26)
+# @name listar
+GET {{url}}
+
+### Filtrar por plataforma (200: Hollow Knight, Mario Kart 8 Deluxe y Zelda)
+GET {{url}}?plataforma=Switch
+
+### Precio máximo (200: Hollow Knight, Minecraft y Stardew Valley)
+GET {{url}}?max=30
+
+### Plataforma y precio máximo (200: solo Stardew Valley)
+GET {{url}}?plataforma=PC&max=20
+
+### Precio máximo no numérico (400 «max debe ser un número»)
+GET {{url}}?max=abc
+
+### Buscar por _id de la lista (200 con ese juego)
+# Usa el _id del primer juego devuelto por "Listar todos" (ejecutar antes esa petición)
+GET {{url}}/{{listar.response.body.$[0]._id}}
+
+### Id con formato válido que no existe (404 «Juego no encontrado»)
+GET {{url}}/6650a1f2c3b4d5e6f7a8b9ff
+
+### Id con formato no válido (400 «Id no válido»)
+GET {{url}}/abc
+
+### Web EJS (la tabla de siempre: la web sigue funcionando)
+GET http://localhost:3000/juegos
+
+
+### Crear Celeste, PC, 19.99 (201 con el juego y su _id)
+# @name nuevo
+POST {{url}}
+Content-Type: application/json
+
+{
+    "titulo": "Celeste",
+    "plataforma": "PC",
+    "precio": 19.99
+}
+
+### Crear Celeste otra vez (400 «Ya existe un juego con ese título»)
+POST {{url}}
+Content-Type: application/json
+
+{
+    "titulo": "Celeste",
+    "plataforma": "PC",
+    "precio": 19.99
+}
+
+### Crear Tetris, PC, -5 (400 «Revisa los datos…»; Tetris no se guarda)
+POST {{url}}
+Content-Type: application/json
+
+{
+    "titulo": "Tetris",
+    "plataforma": "PC",
+    "precio": -5
+}
+
+### PUT de Celeste con precio 9.99 (200 y precio 9.99 en la respuesta)
+PUT {{url}}/{{nuevo.response.body._id}}
+Content-Type: application/json
+
+{
+    "precio": 9.99
+}
+
+### PUT de Celeste con precio -1 (400)
+PUT {{url}}/{{nuevo.response.body._id}}
+Content-Type: application/json
+
+{
+    "precio": -1
+}
+
+### PUT de Celeste con título Minecraft (400 «Ya existe un juego con ese título»)
+PUT {{url}}/{{nuevo.response.body._id}}
+Content-Type: application/json
+
+{
+    "titulo": "Minecraft"
+}
+
+### DELETE de Celeste (204, sin cuerpo)
+DELETE {{url}}/{{nuevo.response.body._id}}
+
+### DELETE de Celeste otra vez (404 «Juego no encontrado»)
+DELETE {{url}}/{{nuevo.response.body._id}}
+
+### Listar todos tras el borrado (otra vez 6 juegos)
+GET {{url}}
